@@ -1,0 +1,21 @@
+game,spec,label,iters_to_0.01,iters_to_0.001,iters_to_0.0001
+kuhn,cfr,CFR,602.0,,
+kuhn,cfr-plus,CFR+,23.0,68.0,602.0
+kuhn,dcfr,DCFR,27.0,202.0,1796.0
+kuhn,gad-cfr,GAD-CFR (global),23.0,108.0,962.0
+kuhn,hs-dcfr-g2:n=10000,HS-DCFR (γ=2) n=10000,23.0,92.0,602.0
+kuhn,hs-dcfr:n=100,HS-DCFR(30) n=100,68.0,962.0,
+kuhn,hs-dcfr:n=1000,HS-DCFR(30) n=1000,68.0,377.0,962.0
+kuhn,hs-dcfr:n=10000,HS-DCFR(30) n=10000,50.0,300.0,1124.0
+kuhn,lad-cfr,LAD-CFR (ours),23.0,68.0,276.0
+kuhn,pcfr-plus,PCFR+,14.0,30.0,68.0
+leduc,cfr,CFR,,,
+leduc,cfr-plus,CFR+,148.0,515.0,1796.0
+leduc,dcfr,DCFR,92.0,322.0,1536.0
+leduc,gad-cfr,GAD-CFR (global),100.0,300.0,962.0
+leduc,hs-dcfr-g2:n=10000,HS-DCFR (γ=2) n=10000,173.0,962.0,2454.0
+leduc,hs-dcfr:n=100,HS-DCFR(30) n=100,100.0,823.0,2454.0
+leduc,hs-dcfr:n=1000,HS-DCFR(30) n=1000,202.0,515.0,3353.0
+leduc,hs-dcfr:n=10000,HS-DCFR(30) n=10000,377.0,962.0,2454.0
+leduc,lad-cfr,LAD-CFR (ours),108.0,322.0,1000.0
+leduc,pcfr-plus,PCFR+,173.0,823.0,2868.0
