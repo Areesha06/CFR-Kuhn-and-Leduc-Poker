@@ -2,3 +2,5 @@ open_spiel
 numpy
 matplotlib
 pytest
+pandas
+tabulate
