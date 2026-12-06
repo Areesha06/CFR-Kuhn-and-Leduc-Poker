@@ -41,6 +41,9 @@ def main():
         parser.error("use a CSV containing one game at a time")
 
     # Sort first so the lines connect the checkpoints in training order.
+    solver = rows[0].get("solver", "cfr")
+    solver_label = "CFR+" if solver == "cfr-plus" else "Vanilla CFR"
+    solver_suffix = "_cfr_plus" if solver == "cfr-plus" else ""
     rows.sort(key=lambda row: int(row["iteration"]))
     args.output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -67,12 +70,12 @@ def main():
         # Label the graph so you can tell what the axes and lines mean.
         ax.set_xlabel(x_label)
         ax.set_ylabel("Exploitability")
-        ax.set_title(f"{game.capitalize()} Poker: Vanilla CFR")
+        ax.set_title(f"{game.capitalize()} Poker: {solver_label}")
         ax.grid(True, alpha=0.25)
         ax.legend()
 
         # Include the game and x-axis in the filename to tell the plots apart.
-        path = args.output_dir / f"{game}_exploitability_vs_{x_column}.png"
+        path = args.output_dir / f"{game}{solver_suffix}_exploitability_vs_{x_column}.png"
         fig.savefig(path, dpi=160, bbox_inches="tight")
         plt.close(fig)
         print(f"Saved {path}")

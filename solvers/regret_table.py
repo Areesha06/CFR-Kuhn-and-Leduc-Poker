@@ -49,21 +49,27 @@ class RegretTable:
         self.pending_regrets[key] += regret_delta
 
     def end_iteration(self):
-        """Apply the changes once the traversal is finished."""
+        """Apply both players' changes at the end of a vanilla CFR iteration."""
         self.iteration += 1
+        self._apply_pending()
 
+    def _update_regrets(self, key, regret_delta):
+        # Vanilla CFR keeps negative regret totals too.
+        self.regrets[key] += regret_delta
+
+    def _apply_pending(self):
         for key, regret_delta in self.pending_regrets.items():
-            # Vanilla CFR keeps the full total, even if it goes below zero.
-            self.regrets[key] += regret_delta
+            # Apply the regret changes we collected during the tree walk.
+            self._update_regrets(key, regret_delta)
 
-            # Use the probabilities we actually played this iteration.
+            # Save the move probabilities the player actually used.
             played_strategy = self.pending_strategy[key]
             self.uniform_sum[key] += played_strategy
 
-            # Give later iterations more weight in the linear average.
+            # Linear averaging gives later iterations more weight.
             self.linear_sum[key] += self.iteration * played_strategy
 
-        # Clear this iteration's changes so they can't be counted twice.
+        # We've used these changes, so clear them before the next walk.
         self.pending_regrets.clear()
         self.pending_strategy.clear()
 

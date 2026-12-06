@@ -10,12 +10,18 @@ from eval.exploitability import exploitability
 from games.kuhn import Kuhn
 from games.leduc import Leduc
 from solvers.cfr import cfr_iteration
+from solvers.cfr_plus import CFRPlusRegretTable, cfr_plus_iteration
 from solvers.regret_table import RegretTable
 from solvers.tree import build_tree
 
 
 # Turn the name from the command line into the game we want to train on.
 GAMES = {"kuhn": Kuhn, "leduc": Leduc}
+# For each solver, choose its table, training step, and policy to save.
+SOLVERS = {
+    "cfr": (RegretTable, cfr_iteration, "avg_uniform"),
+    "cfr-plus": (CFRPlusRegretTable, cfr_plus_iteration, "avg_linear"),
+}
 
 # At each checkpoint, compare the latest strategy with both averages.
 POLICY_KINDS = ("current", "avg_uniform", "avg_linear")
@@ -28,6 +34,7 @@ COLUMNS = [
     "exploitability_current",
     "exploitability_avg_uniform",
     "exploitability_avg_linear",
+    "solver",
 ]
 
 
@@ -35,6 +42,7 @@ def main():
     # Choose the game, when to save results, and where to put the CSV.
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--game", choices=GAMES, default="kuhn")
+    parser.add_argument("--solver", choices=SOLVERS, default="cfr")
     parser.add_argument("--checkpoints", type=int, nargs="+", default=[10, 100, 1000])
     parser.add_argument("--output", type=Path, help="Path for the results CSV.")
     args = parser.parse_args()
@@ -45,12 +53,14 @@ def main():
         parser.error("checkpoints must be positive iteration numbers")
 
     # Use a separate file for each game unless the user gives us a path.
-    path = args.output or Path("results") / f"{args.game}_cfr.csv"
+    solver_name = args.solver.replace("-", "_")
+    path = args.output or Path("results") / f"{args.game}_{solver_name}.csv"
     path.parent.mkdir(parents=True, exist_ok=True)
 
     # Build the game tree once and keep the same regret table as we train.
     tree = build_tree(GAMES[args.game]())
-    table = RegretTable()
+    table_class, train_iteration, export_kind = SOLVERS[args.solver]
+    table = table_class()
     training_seconds = 0.0
     nodes_visited = 0
 
@@ -62,7 +72,7 @@ def main():
         for iteration in range(1, max(checkpoints) + 1):
             # Stop the timer before measuring exploitability.
             start = perf_counter()
-            step = cfr_iteration(tree, table)
+            step = train_iteration(tree, table)
             training_seconds += perf_counter() - start
             nodes_visited += step["nodes_visited"]
 
@@ -72,6 +82,7 @@ def main():
 
             row = {
                 "game": args.game,
+                "solver": args.solver,
                 "iteration": iteration,
                 "training_seconds": training_seconds,
                 "nodes_visited": nodes_visited,
@@ -89,7 +100,7 @@ def main():
     print(f"Results saved to {path}")
     # Save the trained bot's move probabilities for the playable demo.
     policy_path = path.with_name(f"{path.stem}_policy.json")
-    save_policy(table.policy("avg_uniform"), str(policy_path))
+    save_policy(table.policy(export_kind), str(policy_path))
     print(f"Trained policy saved to {policy_path}")
 
 
